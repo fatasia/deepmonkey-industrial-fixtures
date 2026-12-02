@@ -1,5 +1,5 @@
-import { solveIk, forwardKinematics, IK_TOLERANCE_METERS } from '../../packages/workcell-validation-plugin/dist/kinematics.js';
-import { runVirtualDebugScenario } from '../../packages/virtual-commissioning-plugin/dist/engine.js';
+import { solveIk, forwardKinematics, IK_TOLERANCE_METERS } from './vendor/kinematics.js';
+import { runVirtualDebugScenario } from './vendor/engine.js';
 
 // Benchmark inputs use metres, XYZ order, and a small bounded PLC scan sequence.
 const TICK_MS = 50;

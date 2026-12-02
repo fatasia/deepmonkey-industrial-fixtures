@@ -1,11 +1,20 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { runBattery } from './battery.mjs';
 
 const scenarios = JSON.parse(await readFile(new URL('./battery.json', import.meta.url), 'utf8'));
 const tool = 'battery_simulation';
 const valid = scenarios[0].args;
+const runtimeRoot = process.env.DEEPMONKEY_BATTERY_RUNTIME
+  ?? fileURLToPath(new URL('./vendor/battery-runtime/', import.meta.url));
+const nativeExe = join(runtimeRoot, 'target', 'debug',
+  `battery-native-runtime${process.platform === 'win32' ? '.exe' : ''}`);
+const skipNative = existsSync(nativeExe) ? false
+  : 'battery runtime not built; set DEEPMONKEY_BATTERY_RUNTIME to a built apps/battery-native-runtime';
 
 test('eight unique and directly scoreable synthetic simulations', () => {
   assert.equal(scenarios.length, 8);
@@ -34,12 +43,12 @@ test('reject unknown tools, destinations, existing twins, control actions and in
 });
 
 for (const s of scenarios) {
-  test(`native HTTP: ${s.id}`, async () => {
+  test(`native HTTP: ${s.id}`, { skip: skipNative }, async () => {
     assert.deepEqual(await runBattery(s.tool, s.args), s.expected_answer);
   });
 }
 
-test('concurrent replays isolate in-domain and fallback outcomes', async () => {
+test('concurrent replays isolate in-domain and fallback outcomes', { skip: skipNative }, async () => {
   const inputs = [scenarios[0], scenarios.at(-1)];
   const answers = await Promise.all(inputs.map(s => runBattery(tool, s.args)));
   assert.deepEqual(answers, inputs.map(s => s.expected_answer));

@@ -16,7 +16,12 @@ python verify_tools.py                                 # real MCP session, 24/24
 python verify_static_json.py /path/to/AssetOpsBench    # upstream scorer: 24 accepted, 12 false clearances rejected
 ```
 
-Node 22+ and Python 3.12 with `mcp`. The battery tool also needs a local Deep Monkey runtime; the other two tools run standalone. `verify_static_json.py` needs a checkout of IBM AssetOpsBench at 7f1c092f.
+Node 22+ and Python 3.12 with `mcp`. `verify_static_json.py` needs a checkout of IBM AssetOpsBench at `7f1c092f`.
+
+The robot and interlock tools run standalone; their kernel is vendored under `vendor/` (MIT).
+The battery tool needs a built Deep Monkey battery runtime: set `DEEPMONKEY_BATTERY_RUNTIME` to
+`apps/battery-native-runtime` in that project, or vendor the build under `vendor/battery-runtime`.
+Without it the eight battery cases still ship as fixtures, and their native tests are skipped.
 
 ## Scope
 

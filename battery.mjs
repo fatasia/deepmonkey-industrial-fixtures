@@ -6,7 +6,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // The native simulator stores evidence in process memory. Never attach to a shared twin.
-const root = fileURLToPath(new URL('../../apps/battery-native-runtime/', import.meta.url));
+// Point this at a built Deep Monkey battery runtime, or vendor it under ./vendor/battery-runtime.
+const root = process.env.DEEPMONKEY_BATTERY_RUNTIME
+  ? process.env.DEEPMONKEY_BATTERY_RUNTIME
+  : fileURLToPath(new URL('./vendor/battery-runtime/', import.meta.url));
 const exe = join(root, 'target', 'debug', `battery-native-runtime${process.platform === 'win32' ? '.exe' : ''}`);
 const host = '127.0.0.1';
 const keys = ['chemistry', 'initialSocPct', 'temperatureC', 'currentCRate', 'durationMinutes'];
